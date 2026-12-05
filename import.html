@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Data Siswi - MAESTRO PERIOD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS CDN (untuk membaca & membuat Excel/CSV) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-rose-50/30 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-200 group-hover:scale-105 transition">
+                    <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-black text-slate-800 text-base leading-tight block">MAESTRO PERIOD</span>
+                    <span class="text-[10px] font-semibold text-rose-500 block">Sistem Pemantauan Periodesasi Siswi SMK</span>
+                </div>
+            </a>
+
+            <!-- User Profile & Action Header -->
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-3 bg-rose-50/60 border border-rose-100 px-3 py-1.5 rounded-xl">
+                    <div class="w-8 h-8 rounded-full bg-rose-500 text-white font-semibold flex items-center justify-center text-xs" id="teacherAvatar">
+                        G
+                    </div>
+                    <div class="text-left">
+                        <p class="text-xs font-semibold text-slate-700 leading-none" id="displayTeacherName">Nama Guru</p>
+                        <p class="text-[10px] text-rose-500 mt-0.5">Otorisasi Guru Perempuan</p>
+                    </div>
+                </div>
+
+                <a href="index.html" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigation Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <nav class="flex items-center gap-2 overflow-x-auto">
+                <a href="index.html?tab=siswi" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>Daftar Siswi Sedang Haid</span>
+                </a>
+                <a href="import.html" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white flex items-center gap-2 shadow-sm shrink-0">
+                    <i data-lucide="file-up" class="w-4 h-4"></i>
+                    <span>Import File (Filter JK)</span>
+                </a>
+                <a href="riwayat.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                    <span>Riwayat & Input Haid</span>
+                </a>
+                <a href="laporan.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Rekapitulasi & Laporan</span>
+                </a>
+                <a href="data-siswi.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Data Siswi</span>
+                </a>
+            </nav>
+
+            <div class="text-xs text-slate-500 flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 shrink-0">
+                <i data-lucide="database" class="w-4 h-4 text-rose-500"></i>
+                <span>Siswi Terdaftar Saat Ini: <strong id="currentTotalSiswi" class="text-slate-800">0 Siswi</strong></span>
+            </div>
+        </div>
+
+        <!-- IMPORT SECTION -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose-100 shadow-sm">
+            <div class="max-w-2xl mx-auto text-center space-y-3">
+                <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl mx-auto flex items-center justify-center shadow-inner">
+                    <i data-lucide="file-spreadsheet" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-lg font-bold text-slate-800">Upload File Data Siswa Campuran SMK</h1>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Upload file format <strong>.xlsx, .xls, .csv, atau .json</strong> yang berisi gabungan data siswa laki-laki dan perempuan.<br>
+                    <span class="text-rose-600 font-semibold">Sistem MAESTRO PERIOD otomatis mengambil baris perempuan (P/Perempuan/Female), mencari kolom JK di posisi mana pun, dan melewati baris tanpa data jenis kelamin.</span>
+                </p>
+
+                <!-- Download Sample Format -->
+                <div class="pt-2">
+                    <button type="button" onclick="downloadSampleFile()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4 text-rose-500"></i>
+                        <span>Unduh Template Excel Sampel Siswa SMK (Campuran L/P)</span>
+                    </button>
+                </div>
+
+                <!-- Dropzone Upload -->
+                <div id="dropzone" onclick="document.getElementById('fileInput').click()"
+                     class="mt-4 border-2 border-dashed border-rose-200 hover:border-rose-400 rounded-2xl p-8 transition cursor-pointer bg-rose-50/20 relative">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, .json" class="hidden" onchange="handleFileSelect(event)">
+                    <i data-lucide="upload-cloud" class="w-10 h-10 text-rose-400 mx-auto mb-2"></i>
+                    <p class="text-xs font-semibold text-slate-700">Klik untuk memilih file atau seret file Excel/CSV ke sini</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Mendukung format file .xlsx, .xls, .csv, atau .json</p>
+                </div>
+            </div>
+
+            <!-- Preview Filter Result -->
+            <div id="importPreviewArea" class="hidden mt-8 pt-6 border-t border-slate-100 space-y-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-rose-50 p-4 rounded-xl border border-rose-100">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="filter" class="w-4 h-4 text-rose-500"></i>
+                            Hasil Filtering Otomatis MAESTRO PERIOD
+                        </h3>
+                        <p class="text-[11px] text-slate-600 mt-0.5">
+                            Total Data di File: <span id="countTotalRaw" class="font-bold">0</span> |
+                            Dibuang (Laki-laki): <span id="countIgnored" class="font-bold text-amber-600">0</span> |
+                            <strong class="text-rose-600">Disimpan (Perempuan): <span id="countAccepted">0</span></strong>
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="resetImport()" class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-xl text-xs font-semibold transition">
+                            Batal
+                        </button>
+                        <button type="button" onclick="saveImportedData()" id="btnSaveImport" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Simpan Data Siswi Terfilter ke Database</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Tampilan Berdasarkan Kolom JK -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="filterJKImport" class="text-xs font-semibold text-slate-600">Tampilkan berdasarkan Jenis Kelamin:</label>
+                    <select id="filterJKImport" onchange="renderPreviewTable()" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                        <option value="SEMUA">Semua Jenis Kelamin</option>
+                        <option value="P">Perempuan (P)</option>
+                        <option value="L">Laki-laki (L)</option>
+                        <option value="LAINNYA">Tidak diketahui / format lain</option>
+                    </select>
+                    <span class="text-[10px] text-slate-400">Filter hanya mengubah tampilan; yang disimpan tetap siswi perempuan (P).</span>
+                </div>
+
+                <!-- Preview Table -->
+                <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-600 font-semibold border-b">
+                            <tr>
+                                <th class="p-3">#</th>
+                                <th class="p-3">NIS</th>
+                                <th class="p-3">Nama Siswi</th>
+                                <th class="p-3">Tingkat / Jurusan</th>
+                                <th class="p-3">Angkatan</th>
+                                <th class="p-3">Jenis Kelamin</th>
+                                <th class="p-3">Status Impor</th>
+                                <th class="p-3 text-center">Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL EDIT DATA PREVIEW IMPORT -->
+    <div id="editPreviewModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-bold text-slate-800">Edit Data Siswi Hasil Import</h3>
+                <button type="button" onclick="closeEditPreviewModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditPreview(event)" class="space-y-3">
+                <input type="hidden" id="editRawIndex">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">NIS</label>
+                    <input type="text" id="editPreviewNis" placeholder="Contoh: 20241001" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Siswi</label>
+                    <input type="text" id="editPreviewNama" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tingkat</label>
+                        <select id="editPreviewTingkat" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Angkatan</label>
+                        <input type="text" id="editPreviewAngkatan" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jurusan SMK</label>
+                    <select id="editPreviewJurusan" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                        <option value="RPL">REKAYASA PERANGKAT LUNAK (RPL)</option>
+                        <option value="DKV">DESAIN KOMUNIKASI VISUAL (DKV)</option>
+                        <option value="TKJ">TEKNIK KOMPUTER JARINGAN (TKJ)</option>
+                        <option value="FARMASI">FARMASI</option>
+                        <option value="PERKANTORAN">PERKANTORAN</option>
+                        <option value="AKUNTANSI">AKUNTANSI</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Kelamin</label>
+                    <select id="editPreviewJK" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                        <option value="P">Perempuan (P) - Disimpan</option>
+                        <option value="L">Laki-laki (L) - Dibuang</option>
+                    </select>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditPreviewModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-medium shadow-md">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-rose-100 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            MAESTRO PERIOD © 2026 - Sistem Pemantauan Periode Siswi SMK (Otorisasi Guru Perempuan)
+        </div>
+    </footer>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxyCWVgl5BZe4bYfj_mbMdRSshYi9155p7bDEH6-zjorcRRkOb8eZ-5bRx0uCDbw5pOcw/exec";
+
+        const STORAGE_TEACHER = 'maestro_period_teacher';
+        const STORAGE_SISWI = 'maestro_period_siswi';
+        const STORAGE_ANGKATAN = 'maestro_period_angkatan';
+
+        let currentTeacher = null;
+        let siswiList = [];
+        let angkatanList = ['Angkatan 12', 'Angkatan 13', 'Angkatan 14'];
+        let rawRowsCache = [];
+        let parsedRawData = [];
+
+        window.onload = async function() {
+            lucide.createIcons();
+            if (!checkSessionAndLoad()) return;
+            setupDragAndDrop();
+            await syncFromSpreadsheet();
+        };
+
+        function normalizeNis(nis) {
+            return String(nis || '').trim().replace(/\s+/g, '').toLowerCase();
+        }
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function checkSessionAndLoad() {
+            const savedTeacher = localStorage.getItem(STORAGE_TEACHER);
+            if (!savedTeacher) {
+                window.location.href = 'index.html';
+                return false;
+            }
+
+            currentTeacher = JSON.parse(savedTeacher);
+            document.getElementById('displayTeacherName').innerText = currentTeacher.name;
+            document.getElementById('teacherAvatar').innerText = currentTeacher.name.charAt(0).toUpperCase();
+
+            const savedAngkatan = localStorage.getItem(STORAGE_ANGKATAN);
+            if (savedAngkatan) angkatanList = JSON.parse(savedAngkatan);
+
+            const savedSiswi = localStorage.getItem(STORAGE_SISWI);
+            if (savedSiswi) siswiList = JSON.parse(savedSiswi);
+
+            document.getElementById('currentTotalSiswi').innerText = `${siswiList.length} Siswi`;
+            return true;
+        }
+
+        async function syncFromSpreadsheet() {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                const res = await fetch(WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.status === "success") {
+                    siswiList = data.siswi || [];
+                    if (data.angkatan && data.angkatan.length > 0) {
+                        angkatanList = data.angkatan;
+                    }
+                    localStorage.setItem(STORAGE_SISWI, JSON.stringify(siswiList));
+                    localStorage.setItem(STORAGE_ANGKATAN, JSON.stringify(angkatanList));
+                    document.getElementById('currentTotalSiswi').innerText = `${siswiList.length} Siswi`;
+                }
+            } catch (err) {
+                console.error("Gagal sinkronisasi Spreadsheet (import):", err);
+            }
+        }
+
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-rose-500', 'bg-rose-50');
+            });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-rose-500', 'bg-rose-50');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-rose-500', 'bg-rose-50');
+                if (e.dataTransfer.files.length > 0) {
+                    processFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) processFile(file);
+        }
+
+        function processFile(file) {
+            const reader = new FileReader();
+
+            if (file.name.toLowerCase().endsWith('.json')) {
+                reader.onload = function(evt) {
+                    try {
+                        const json = JSON.parse(evt.target.result);
+                        normalizeAndRender(json);
+                    } catch (err) {
+                        alert('Gagal membaca file JSON: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                reader.onload = function(evt) {
+                    try {
+                        const data = new Uint8Array(evt.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const allRows = [];
+                        workbook.SheetNames.forEach(sheetName => {
+                            const matrix = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
+                                header: 1, raw: false, defval: ''
+                            });
+                            const parsed = extractRowsFromMatrix(matrix, sheetName);
+                            allRows.push(...parsed);
+                        });
+                        normalizeAndRender(allRows);
+                    } catch (err) {
+                        alert('Gagal memproses file Excel/CSV: ' + err.message);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function normalizeHeaderKey(value) {
+            return String(value || '').toLowerCase().normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[\s_\-./()]/g, '');
+        }
+
+        const HEADER_ALIASES = {
+            nis: ['NIS', 'NISN', 'Nomor Induk', 'No Induk', 'username', 'user name', 'user_name', 'nomor induk siswa'],
+            nama: ['Nama', 'Nama Siswa', 'Nama Siswi', 'firstname', 'first name', 'first_name', 'nama lengkap'],
+            tingkat: ['Tingkat', 'Kelas', 'Grade'],
+            jurusan: ['Jurusan', 'Keahlian', 'Program Keahlian'],
+            angkatan: ['Angkatan', 'Tahun Angkatan'],
+            jk: ['JK', 'jk', 'Jenis_Kelamin', 'Jenis Kelamin', 'jenis kelamin', 'Gender', 'JenisKelamin']
+        };
+
+        function findHeaderIndex(headerRow, aliases) {
+            const wanted = aliases.map(normalizeHeaderKey);
+            return headerRow.findIndex(cell => wanted.includes(normalizeHeaderKey(cell)));
+        }
+
+        function extractRowsFromMatrix(matrix, sheetName) {
+            if (!Array.isArray(matrix) || !matrix.length) return [];
+            let headerIndex = -1;
+            let columns = null;
+            // Cari baris judul kolom, tidak mengharuskan judul berada di baris pertama.
+            for (let r = 0; r < Math.min(matrix.length, 20); r++) {
+                const row = matrix[r] || [];
+                const nameCol = findHeaderIndex(row, HEADER_ALIASES.nama);
+                const nisCol = findHeaderIndex(row, HEADER_ALIASES.nis);
+                const jkCol = findHeaderIndex(row, HEADER_ALIASES.jk);
+                if (nameCol >= 0 && (nisCol >= 0 || jkCol >= 0)) {
+                    headerIndex = r;
+                    columns = {
+                        nis: nisCol, nama: nameCol,
+                        tingkat: findHeaderIndex(row, HEADER_ALIASES.tingkat),
+                        jurusan: findHeaderIndex(row, HEADER_ALIASES.jurusan),
+                        angkatan: findHeaderIndex(row, HEADER_ALIASES.angkatan),
+                        jk: jkCol
+                    };
+                    break;
+                }
+            }
+            if (headerIndex < 0) return [];
+            const result = [];
+            for (let r = headerIndex + 1; r < matrix.length; r++) {
+                const row = matrix[r] || [];
+                const val = key => columns[key] >= 0 ? row[columns[key]] : '';
+                if (!String(val('nama') || '').trim() && !String(val('nis') || '').trim()) continue;
+                result.push({
+                    NIS: val('nis'), Nama: val('nama'), Tingkat: val('tingkat'),
+                    Jurusan: val('jurusan'), Angkatan: val('angkatan'),
+                    JK: val('jk'), __hasGenderColumn: columns.jk >= 0,
+                    __sourceSheet: sheetName
+                });
+            }
+            return result;
+        }
+
+        function getRowValue(row, aliases) {
+            const keys = Object.keys(row || {});
+            for (const alias of aliases) {
+                const wanted = normalizeHeaderKey(alias);
+                const found = keys.find(key => normalizeHeaderKey(key) === wanted);
+                if (found !== undefined && row[found] !== null && row[found] !== undefined && String(row[found]).trim() !== '') {
+                    return row[found];
+                }
+            }
+            return '';
+        }
+
+        function normalizeGender(value) {
+            const valueNorm = String(value || '').trim().toUpperCase().normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '').replace(/[\s_.-]/g, '');
+            if (['P', 'PEREMPUAN', 'WANITA', 'F', 'FEMALE'].includes(valueNorm)) return 'P';
+            if (['L', 'LAKILAKI', 'PRIA', 'MALE', 'M', 'LAKI'].includes(valueNorm)) return 'L';
+            return '';
+        }
+
+        function normalizeAndRender(rawData) {
+            if (!Array.isArray(rawData) || rawData.length === 0) {
+                alert('Tidak ditemukan data. Pastikan file memiliki judul kolom nama dan NIS/username atau jenis kelamin.');
+                return;
+            }
+            rawRowsCache = rawData.map((row, idx) => {
+                const nis = String(getRowValue(row, HEADER_ALIASES.nis)).trim();
+                const nama = getRowValue(row, HEADER_ALIASES.nama) || 'Tanpa Nama';
+                const tingkat = getRowValue(row, HEADER_ALIASES.tingkat) || 'X';
+                const jurusan = getRowValue(row, HEADER_ALIASES.jurusan) || 'RPL';
+                const angkatanRaw = String(getRowValue(row, HEADER_ALIASES.angkatan) || 'Angkatan 14').trim();
+                const angkatan = /^\d+$/.test(angkatanRaw) ? `Angkatan ${angkatanRaw}` : angkatanRaw;
+                const jkValue = getRowValue(row, HEADER_ALIASES.jk);
+                return {
+                    tempKey: 'row_' + idx, nis, nama: String(nama).trim(),
+                    tingkat: String(tingkat).trim(), jurusan: String(jurusan).trim().toUpperCase(),
+                    angkatan, jkRaw: String(jkValue || '').trim(),
+                    hasGenderColumn: row.__hasGenderColumn !== false && Boolean(
+                        Object.keys(row || {}).some(k => HEADER_ALIASES.jk.map(normalizeHeaderKey).includes(normalizeHeaderKey(k)))
+                    ),
+                    sourceSheet: row.__sourceSheet || ''
+                };
+            });
+            renderPreviewTable();
+        }
+
+        function renderPreviewTable() {
+            parsedRawData = [];
+            const countTotal = rawRowsCache.length;
+            let countAccepted = 0;
+            let countIgnored = 0;
+
+            const existingNisSet = new Set(
+                siswiList.map(s => normalizeNis(s.nis)).filter(Boolean)
+            );
+            const batchNisSet = new Set();
+
+            const previewBody = document.getElementById('importPreviewBody');
+            previewBody.innerHTML = '';
+
+            rawRowsCache.forEach((item, idx) => {
+                const gender = normalizeGender(item.jkRaw);
+                const isFemale = gender === 'P';
+                const nisNorm = normalizeNis(item.nis);
+                const isDupNis = Boolean(nisNorm && (existingNisSet.has(nisNorm) || batchNisSet.has(nisNorm)));
+
+                let statusBadge = '';
+                let rowClass = 'bg-red-50/30 text-slate-400';
+
+                if (!item.nis) {
+                    countIgnored++;
+                    statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px]">NIS KOSONG</span>';
+                } else if (!item.hasGenderColumn || !gender) {
+                    countIgnored++;
+                    statusBadge = '<span class="px-2 py-0.5 bg-slate-200 text-slate-500 rounded-full text-[10px]">JK TIDAK DIKETAHUI</span>';
+                } else if (!isFemale) {
+                    countIgnored++;
+                    statusBadge = '<span class="px-2 py-0.5 bg-slate-200 text-slate-500 rounded-full text-[10px]">DILEWATI (L)</span>';
+                } else if (isDupNis) {
+                    countIgnored++;
+                    statusBadge = '<span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px] font-bold">DUPLIKAT NIS</span>';
+                } else {
+                    countAccepted++;
+                    rowClass = 'bg-emerald-50/40';
+                    statusBadge = '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold">DISIMPAN (P)</span>';
+                    if (nisNorm) batchNisSet.add(nisNorm);
+                    parsedRawData.push({
+                        nis: item.nis,
+                        nama: item.nama,
+                        tingkat: item.tingkat,
+                        jurusan: item.jurusan,
+                        angkatan: item.angkatan,
+                        jk: 'P'
+                    });
+                }
+
+                const selectedGender = document.getElementById('filterJKImport')?.value || 'SEMUA';
+                const rowGender = gender || 'LAINNYA';
+                if (selectedGender !== 'SEMUA' && selectedGender !== rowGender) return;
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.innerHTML = `
+                    <td class="p-3 font-mono">${idx + 1}</td>
+                    <td class="p-3 font-mono font-medium">${escapeHtml(item.nis || '-')}</td>
+                    <td class="p-3 font-semibold">${escapeHtml(item.nama)}</td>
+                    <td class="p-3">${escapeHtml(item.tingkat)} - ${escapeHtml(item.jurusan)}</td>
+                    <td class="p-3">${escapeHtml(item.angkatan)}</td>
+                    <td class="p-3 font-semibold">${escapeHtml(item.jkRaw || 'Tidak Diketahui')}</td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="openEditPreviewModal(${idx})" title="Edit Data Baris Ini" class="p-1.5 text-amber-600 hover:bg-amber-100 rounded-lg transition inline-flex">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                previewBody.appendChild(tr);
+            });
+
+            document.getElementById('countTotalRaw').innerText = countTotal;
+            document.getElementById('countAccepted').innerText = countAccepted;
+            document.getElementById('countIgnored').innerText = countIgnored;
+            document.getElementById('importPreviewArea').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditPreviewModal(idx) {
+            const item = rawRowsCache[idx];
+            if (!item) return;
+            document.getElementById('editRawIndex').value = idx;
+            document.getElementById('editPreviewNis').value = item.nis || '';
+            document.getElementById('editPreviewNama').value = item.nama;
+            document.getElementById('editPreviewTingkat').value = ['X', 'XI', 'XII'].includes(item.tingkat) ? item.tingkat : 'X';
+            document.getElementById('editPreviewAngkatan').value = item.angkatan;
+            const jur = String(item.jurusan || 'RPL').toUpperCase();
+            document.getElementById('editPreviewJurusan').value = ['RPL', 'DKV', 'TKJ', 'FARMASI', 'PERKANTORAN', 'AKUNTANSI'].includes(jur) ? jur : 'RPL';
+            const gender = normalizeGender(item.jkRaw);
+                const isFemale = gender === 'P';
+            document.getElementById('editPreviewJK').value = isFemale ? 'P' : (gender === 'L' ? 'L' : 'P');
+            document.getElementById('editPreviewModal').classList.remove('hidden');
+        }
+
+        function closeEditPreviewModal() {
+            document.getElementById('editPreviewModal').classList.add('hidden');
+        }
+
+        function saveEditPreview(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('editRawIndex').value, 10);
+            if (isNaN(idx) || !rawRowsCache[idx]) return;
+
+            const angkatanRaw = document.getElementById('editPreviewAngkatan').value.trim();
+            rawRowsCache[idx].nis = document.getElementById('editPreviewNis').value.trim();
+            rawRowsCache[idx].nama = document.getElementById('editPreviewNama').value.trim();
+            rawRowsCache[idx].tingkat = document.getElementById('editPreviewTingkat').value;
+            rawRowsCache[idx].angkatan = /^\d+$/.test(angkatanRaw) ? `Angkatan ${angkatanRaw}` : angkatanRaw;
+            rawRowsCache[idx].jurusan = document.getElementById('editPreviewJurusan').value;
+            rawRowsCache[idx].jkRaw = document.getElementById('editPreviewJK').value;
+            rawRowsCache[idx].hasGenderColumn = true;
+
+            renderPreviewTable();
+            closeEditPreviewModal();
+        }
+
+        async function saveImportedData() {
+            if (parsedRawData.length === 0) {
+                alert('Tidak ada data siswi perempuan baru yang dapat disimpan.');
+                return;
+            }
+
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) {
+                alert('URL API Import belum diatur. Periksa WEB_APP_URL pada import.html.');
+                return;
+            }
+
+            const btnSave = document.getElementById('btnSaveImport');
+            if (btnSave) btnSave.disabled = true;
+
+            try {
+                const existingNisSet = new Set(
+                    siswiList.map(s => normalizeNis(s.nis)).filter(Boolean)
+                );
+                const existingComboSet = new Set(
+                    siswiList.map(s =>
+                        String(s.nama || '').trim().toLowerCase() + '|' +
+                        String(s.angkatan || '').trim().toLowerCase()
+                    )
+                );
+
+                const newAngkatans = [];
+                const newSiswis = [];
+
+                parsedRawData.forEach(item => {
+                    const cleanNis = String(item.nis || '').trim();
+                    const nisKey = normalizeNis(cleanNis);
+                    const comboKey = String(item.nama || '').trim().toLowerCase() + '|' +
+                                     String(item.angkatan || '').trim().toLowerCase();
+
+                    if (!cleanNis || !item.nama ||
+                        (nisKey && existingNisSet.has(nisKey)) ||
+                        existingComboSet.has(comboKey)) return;
+
+                    if (item.angkatan &&
+                        !angkatanList.some(a => a.toLowerCase() === item.angkatan.toLowerCase()) &&
+                        !newAngkatans.some(a => a.toLowerCase() === item.angkatan.toLowerCase())) {
+                        newAngkatans.push(item.angkatan);
+                    }
+
+                    newSiswis.push({
+                        nis: cleanNis,
+                        nama: item.nama,
+                        tingkat: item.tingkat,
+                        jurusan: item.jurusan,
+                        angkatan: item.angkatan,
+                        jk: 'P'
+                    });
+                    if (nisKey) existingNisSet.add(nisKey);
+                    existingComboSet.add(comboKey);
+                });
+
+                if (newSiswis.length === 0) {
+                    alert('Tidak ada data baru untuk disimpan. Periksa kemungkinan seluruh NIS sudah terdaftar atau data tidak lengkap.');
+                    return;
+                }
+
+                // Kirim ke Apps Script terlebih dahulu. Jangan ubah localStorage sebelum server sukses.
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    body: JSON.stringify({
+                        action: "importBulk",
+                        siswi: newSiswis,
+                        angkatan: newAngkatans
+                    })
+                });
+
+                const responseText = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (parseError) {
+                    throw new Error('Respons API bukan JSON. Periksa WEB_APP_URL dan pastikan deployment Apps Script sudah diperbarui. Respons: ' + responseText.slice(0, 250));
+                }
+
+                if (!response.ok || result.status !== "success") {
+                    throw new Error(result.message || ('HTTP ' + response.status));
+                }
+
+                // Ambil ulang data dari backend agar browser hanya menampilkan data yang benar-benar ada di Sheet.
+                await syncFromSpreadsheet();
+
+                const savedCount = Number(result.addedCount || 0);
+                const skippedCount = Number(result.skippedCount || result.skippedDuplicateCount || 0);
+                if (savedCount === 0) {
+                    alert(result.message || 'API berhasil dipanggil, tetapi tidak ada data baru yang ditambahkan ke Sheet Siswi.');
+                } else {
+                    alert('Berhasil menyimpan ' + savedCount + ' data siswi ke Google Sheets.' +
+                          (skippedCount ? ' ' + skippedCount + ' data dilewati karena duplikat atau tidak valid.' : ''));
+                }
+                window.location.href = 'index.html';
+            } catch (err) {
+                console.error('Error saat import ke Google Sheets:', err);
+                alert('IMPORT GAGAL: ' + err.message +
+                      '\\n\\nData belum dinyatakan tersimpan ke Google Sheets. Periksa URL deployment dan SPREADSHEET_ID pada code_import.gs.');
+            } finally {
+                if (btnSave) btnSave.disabled = false;
+            }
+        }
+
+        function resetImport() {
+            rawRowsCache = [];
+            parsedRawData = [];
+            document.getElementById('fileInput').value = '';
+            document.getElementById('importPreviewArea').classList.add('hidden');
+        }
+
+        function downloadSampleFile() {
+            const sampleData = [
+                { NIS: '20241001', Nama: 'Aisyah Humaira', Tingkat: 'X', Jurusan: 'RPL', Angkatan: 'Angkatan 14', 'Jenis Kelamin': 'Perempuan' },
+                { NIS: '20241002', Nama: 'Budi Santoso', Tingkat: 'X', Jurusan: 'DKV', Angkatan: 'Angkatan 14', 'Jenis Kelamin': 'Laki-laki' },
+                { NIS: '20231005', Nama: 'Citra Kirana', Tingkat: 'XI', Jurusan: 'TKJ', Angkatan: 'Angkatan 13', 'Jenis Kelamin': 'P' },
+                { NIS: '20231006', Nama: 'Doni Pratama', Tingkat: 'XI', Jurusan: 'FARMASI', Angkatan: 'Angkatan 13', 'Jenis Kelamin': 'L' },
+                { NIS: '20221010', Nama: 'Elisa Fitri', Tingkat: 'XII', Jurusan: 'PERKANTORAN', Angkatan: 'Angkatan 12', 'Jenis Kelamin': 'Perempuan' }
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(sampleData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "SiswaCampuranSMK");
+            XLSX.writeFile(wb, "Template_Data_Siswa_SMK_Campuran.xlsx");
+        }
+    </script>
+</body>
+</html>

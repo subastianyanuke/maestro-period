@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekapitulasi & Laporan - MAESTRO PERIOD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-rose-50/30 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-200 group-hover:scale-105 transition">
+                    <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-black text-slate-800 text-base leading-tight block">MAESTRO PERIOD</span>
+                    <span class="text-[10px] font-semibold text-rose-500 block">Sistem Pemantauan Periodesasi Siswi SMK</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-3 bg-rose-50/60 border border-rose-100 px-3 py-1.5 rounded-xl">
+                    <div class="w-8 h-8 rounded-full bg-rose-500 text-white font-semibold flex items-center justify-center text-xs" id="teacherAvatar">G</div>
+                    <div class="text-left">
+                        <p class="text-xs font-semibold text-slate-700 leading-none" id="displayTeacherName">Nama Guru</p>
+                        <p class="text-[10px] text-rose-500 mt-0.5">Otorisasi Guru Perempuan</p>
+                    </div>
+                </div>
+                <a href="index.html" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigation Bar -->
+        <nav class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex items-center gap-2 overflow-x-auto">
+            <a href="index.html?tab=siswi" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                <i data-lucide="user-check" class="w-4 h-4"></i>
+                <span>Daftar Siswi Sedang Haid</span>
+            </a>
+            <a href="import.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                <i data-lucide="file-up" class="w-4 h-4"></i>
+                <span>Import File (Auto-Filter P)</span>
+            </a>
+            <a href="riwayat.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                <span>Riwayat & Input Haid</span>
+            </a>
+            <a href="laporan.html" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white flex items-center gap-2 shadow-sm shrink-0">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>Rekapitulasi & Laporan</span>
+            </a>
+  <a href="data-siswi.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>data siswi</span>
+                        </a>
+        </nav>
+
+        <!-- TAB: REKAPITULASI & LAPORAN BULANAN -->
+        <div id="tabContentReport" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-rose-100 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Rekapitulasi Pemantauan Ibadah & Kesehatan Siswi SMK</h2>
+                        <p class="text-xs text-slate-500">Laporan bulanan untuk pemantauan shalat berjamaah dan kegiatan keagamaan SMK.</p>
+                    </div>
+                    <!-- Filter Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="reportMonth" onchange="generateReport()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-rose-400">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11" selected>November</option>
+                            <option value="12">Desember</option>
+                        </select>
+
+                        <select id="reportStatusFilter" onchange="generateReport()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-rose-400">
+                            <option value="ALL">Semua Status (Haid & Suci)</option>
+                            <option value="Haid">Berhalangan / Haid</option>
+                            <option value="Selesai">Wajib Shalat / Suci</option>
+                        </select>
+
+                        <button onclick="exportReportCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Ekspor CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div class="bg-rose-50/40 p-4 rounded-xl border border-rose-100 md:col-span-2">
+                        <h4 class="text-xs font-semibold text-slate-700 mb-3">Tren Siswi Haid per Bulan Ini</h4>
+                        <div class="h-56 relative">
+                            <canvas id="haidChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-center">
+                        <h4 class="text-xs font-semibold text-slate-700 mb-2">Ringkasan Pemantauan Bulan Ini</h4>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
+                                <span class="text-slate-500 block text-[10px]">Total Siswi Tercatat Haid</span>
+                                <span class="text-lg font-bold text-rose-600" id="reportHaidCount">0 Siswi</span>
+                            </div>
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
+                                <span class="text-slate-500 block text-[10px]">Total Catatan Siklus Bulan Ini</span>
+                                <span class="text-lg font-bold text-purple-600" id="reportTotalRecordsMonth">0 Catatan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Printable Table -->
+                <div class="pt-4">
+                    <h4 class="text-xs font-bold text-slate-800 mb-3" id="reportTableTitle">Rekapitulasi Riwayat Haid Bulanan</h4>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b">
+                                <tr>
+                                    <th class="p-3">NIS</th>
+                                    <th class="p-3">Nama Siswi</th>
+                                    <th class="p-3">Tingkat / Jurusan</th>
+                                    <th class="p-3">Angkatan</th>
+                                    <th class="p-3">Tanggal Mulai Haid</th>
+                                    <th class="p-3">Estimasi / Tanggal Selesai</th>
+                                    <th class="p-3">Status Ibadah</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyReportState" class="hidden p-8 text-center text-slate-400 text-xs">
+                        Tidak ada riwayat catatan dengan filter yang dipilih pada bulan ini.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-rose-100 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            MAESTRO PERIOD © 2026 - Sistem Pemantauan Periode Siswi SMK (Otorisasi Guru Perempuan)
+        </div>
+    </footer>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwcqKRo3Wom1JLCRJ28MLlg77I5awCgPlVqp_PhBsySOiRMt0I1CbkLcmlppXTv7eSPZw/exec";
+
+        const STORAGE_TEACHER = 'maestro_period_teacher';
+        const STORAGE_SISWI = 'maestro_period_siswi';
+        const STORAGE_RECORDS = 'maestro_period_records';
+
+        let currentTeacher = null;
+        let siswiList = [];
+        let haidRecords = [];
+        let reportChartInstance = null;
+
+        // ==================== PARSING & DEDUPLIKASI AMAN ====================
+        function parseDateOnly(dateInput) {
+            if (!dateInput) return null;
+            if (dateInput instanceof Date) {
+                if (isNaN(dateInput.getTime())) return null;
+                return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+            }
+            const str = String(dateInput).trim();
+            if (!str) return null;
+
+            const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+            }
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+            }
+            return null;
+        }
+
+        function toISODateString(dateInput) {
+            const d = parseDateOnly(dateInput);
+            if (!d) return '';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatDateIndo(dateStr) {
+            const d = parseDateOnly(dateStr);
+            if (!d) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function deduplicateRecords(list) {
+            const map = new Map();
+            (list || []).forEach(r => {
+                if (!r || !r.id) return;
+                const cleanId = String(r.id).trim();
+                map.set(cleanId, {
+                    ...r,
+                    id: cleanId,
+                    nis: String(r.nis || '').trim(),
+                    startDate: toISODateString(r.startDate) || r.startDate,
+                    endDate: r.endDate ? (toISODateString(r.endDate) || r.endDate) : null
+                });
+            });
+            return Array.from(map.values());
+        }
+
+        window.onload = async function() {
+            lucide.createIcons();
+            const savedTeacher = localStorage.getItem(STORAGE_TEACHER);
+            if (!savedTeacher) {
+                window.location.href = 'index.html';
+                return;
+            }
+            currentTeacher = JSON.parse(savedTeacher);
+            document.getElementById('displayTeacherName').innerText = currentTeacher.name;
+            document.getElementById('teacherAvatar').innerText = currentTeacher.name.charAt(0).toUpperCase();
+
+            const savedSiswi = localStorage.getItem(STORAGE_SISWI);
+            if (savedSiswi) siswiList = JSON.parse(savedSiswi);
+            const savedRecords = localStorage.getItem(STORAGE_RECORDS);
+            if (savedRecords) haidRecords = deduplicateRecords(JSON.parse(savedRecords));
+
+            const currentMonthIndex = new Date().getMonth() + 1;
+            document.getElementById('reportMonth').value = currentMonthIndex;
+
+            generateReport();
+            await syncFromSpreadsheet();
+            generateReport();
+        };
+
+        async function syncFromSpreadsheet() {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                const res = await fetch(WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.status === "success") {
+                    siswiList = data.siswi || [];
+                    haidRecords = deduplicateRecords(data.records || []);
+                    localStorage.setItem(STORAGE_SISWI, JSON.stringify(siswiList));
+                    localStorage.setItem(STORAGE_RECORDS, JSON.stringify(haidRecords));
+                }
+            } catch (err) {
+                console.error("Gagal sinkronisasi Spreadsheet (laporan):", err);
+            }
+        }
+
+        function generateReport() {
+            const selectedMonth = parseInt(document.getElementById('reportMonth').value, 10);
+            const selectElement = document.getElementById('reportMonth');
+            const selectedMonthName = selectElement.options[selectElement.selectedIndex].text;
+            const statusFilter = document.getElementById('reportStatusFilter').value;
+            
+            document.getElementById('reportTableTitle').innerText = `Rekapitulasi Riwayat Haid Bulan ${selectedMonthName}`;
+
+            const reportTbody = document.getElementById('reportTableBody');
+            const emptyState = document.getElementById('emptyReportState');
+            reportTbody.innerHTML = '';
+
+            const recordsInMonth = haidRecords.filter(r => {
+                const d = parseDateOnly(r.startDate);
+                if (!d) return false;
+                return (d.getMonth() + 1) === selectedMonth;
+            });
+
+            const filteredRecords = recordsInMonth.filter(r => {
+                if (statusFilter === 'ALL') return true;
+                return r.status === statusFilter;
+            });
+
+            const uniqueSiswiHaid = new Set(
+                recordsInMonth
+                    .filter(r => r.status === 'Haid')
+                    .map(r => String(r.nis).trim())
+            );
+
+            document.getElementById('reportHaidCount').innerText = `${uniqueSiswiHaid.size} Siswi`;
+            document.getElementById('reportTotalRecordsMonth').innerText = `${recordsInMonth.length} Catatan`;
+
+            if (filteredRecords.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredRecords
+                .sort((a, b) => {
+                    const tA = parseDateOnly(a.startDate)?.getTime() || 0;
+                    const tB = parseDateOnly(b.startDate)?.getTime() || 0;
+                    return tB - tA;
+                })
+                .forEach(r => {
+                    const s = siswiList.find(item => String(item.nis).trim() === String(r.nis).trim()) || { nis: '-', nama: 'Tidak Diketahui', tingkat: '-', jurusan: '-', angkatan: '-' };
+                    const isHaid = r.status === 'Haid';
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+                    tr.innerHTML = `
+                        <td class="p-3 font-mono text-slate-600">${s.nis || '-'}</td>
+                        <td class="p-3 font-semibold text-slate-800">${s.nama}</td>
+                        <td class="p-3">${s.tingkat} - ${s.jurusan}</td>
+                        <td class="p-3 text-slate-600">${s.angkatan}</td>
+                        <td class="p-3 text-rose-600 font-medium">${formatDateIndo(r.startDate)}</td>
+                        <td class="p-3 text-slate-600">${r.endDate ? formatDateIndo(r.endDate) : '<span class="italic text-rose-400">Berlangsung</span>'}</td>
+                        <td class="p-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isHaid ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                ${isHaid ? 'Berhalangan (Haid)' : 'Suci (Selesai)'}
+                            </span>
+                        </td>
+                    `;
+                    reportTbody.appendChild(tr);
+                });
+
+            renderChart(recordsInMonth.length, uniqueSiswiHaid.size);
+        }
+
+        function renderChart(totalRecords, uniqueSiswiCount) {
+            const ctx = document.getElementById('haidChart').getContext('2d');
+
+            if (reportChartInstance) {
+                reportChartInstance.destroy();
+            }
+
+            const suciEstimate = Math.max(0, siswiList.length - uniqueSiswiCount);
+
+            reportChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tercatat Haid', 'Tidak Ada Catatan / Suci'],
+                    datasets: [{
+                        data: [uniqueSiswiCount, suciEstimate],
+                        backgroundColor: ['#f43f5e', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 11, family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportReportCSV() {
+            const selectElement = document.getElementById('reportMonth');
+            const selectedMonthText = selectElement.options[selectElement.selectedIndex].text;
+            const selectedMonth = parseInt(selectElement.value, 10);
+            const statusFilter = document.getElementById('reportStatusFilter').value;
+
+            // Excel dengan pengaturan wilayah Indonesia umumnya memakai titik koma
+            // sebagai pemisah kolom pada file CSV.
+            const delimiter = ';';
+            const headers = [
+                'NIS', 'Nama Siswi', 'Tingkat', 'Jurusan', 'Angkatan',
+                'Tanggal Mulai Haid', 'Tanggal Selesai', 'Status Ibadah'
+            ];
+
+            const escapeCSV = (value) => {
+                const text = String(value == null ? '' : value);
+                return '"' + text.replace(/"/g, '""') + '"';
+            };
+
+            const recordsInMonth = haidRecords.filter(r => {
+                const d = parseDateOnly(r.startDate);
+                if (!d || (d.getMonth() + 1) !== selectedMonth) return false;
+                return statusFilter === 'ALL' || r.status === statusFilter;
+            });
+
+            const rows = [headers];
+            recordsInMonth.forEach(r => {
+                const siswi = siswiList.find(item =>
+                    String(item.nis).trim() === String(r.nis).trim()
+                ) || { nis: '-', nama: 'Tidak Diketahui', tingkat: '-', jurusan: '-', angkatan: '-' };
+
+                const status = r.status === 'Haid' ? 'Berhalangan' : 'Suci';
+                rows.push([
+                    siswi.nis || '-',
+                    siswi.nama || '-',
+                    siswi.tingkat || '-',
+                    siswi.jurusan || '-',
+                    siswi.angkatan || '-',
+                    toISODateString(r.startDate) || r.startDate || '',
+                    r.endDate ? (toISODateString(r.endDate) || r.endDate) : '',
+                    status
+                ]);
+            });
+
+            const csvText = '\uFEFF' + rows
+                .map(row => row.map(escapeCSV).join(delimiter))
+                .join('\r\n');
+
+            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Rekap_Haid_Bulan_${selectedMonthText}_${new Date().getFullYear()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

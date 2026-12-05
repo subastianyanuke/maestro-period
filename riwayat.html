@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat & Input Haid - MAESTRO PERIOD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-rose-50/30 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Navigation Header -->
+    <header class="bg-white border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-200 group-hover:scale-105 transition">
+                    <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-black text-slate-800 text-base leading-tight block">MAESTRO PERIOD</span>
+                    <span class="text-[10px] font-semibold text-rose-500 block">Sistem Pemantauan Periodesasi Siswi SMK</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex items-center gap-3 bg-rose-50/60 border border-rose-100 px-3 py-1.5 rounded-xl">
+                    <div class="w-8 h-8 rounded-full bg-rose-500 text-white font-semibold flex items-center justify-center text-xs" id="teacherAvatar">
+                        G
+                    </div>
+                    <div class="text-left">
+                        <p class="text-xs font-semibold text-slate-700 leading-none" id="displayTeacherName">Nama Guru</p>
+                        <p class="text-[10px] text-rose-500 mt-0.5">Otorisasi Guru Perempuan</p>
+                    </div>
+                </div>
+
+                <a href="index.html" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Navigation Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+            <nav class="flex items-center gap-2 overflow-x-auto">
+                <a href="index.html?tab=siswi" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>Daftar Siswi Sedang Haid</span>
+                </a>
+                <a href="import.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="file-up" class="w-4 h-4"></i>
+                    <span>Import File (Auto-Filter P)</span>
+                </a>
+                <a href="riwayat.html" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 text-white flex items-center gap-2 shadow-sm shrink-0">
+                    <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                    <span>Riwayat & Input Haid</span>
+                </a>
+                <a href="laporan.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Rekapitulasi & Laporan</span>
+                </a>
+                  <a href="data-siswi.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>data siswi</span>
+                        </a>
+            </nav>
+
+            <div class="text-xs text-slate-500 flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 shrink-0">
+                <i data-lucide="calendar" class="w-4 h-4 text-rose-500"></i>
+                <span>Total Catatan: <strong id="currentTotalRecords" class="text-slate-800">0</strong></span>
+            </div>
+        </div>
+
+        <!-- Search & Add -->
+        <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="relative w-full md:w-72">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                <input type="text" id="searchRecord" oninput="renderRecordsTable()" placeholder="Cari Nama Siswi..." 
+                    class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+            </div>
+            <button onclick="openRecordModal()" class="w-full md:w-auto px-4 py-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 shadow transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Catat Periode Baru</span>
+            </button>
+        </div>
+
+        <!-- Records Table -->
+        <div class="bg-white rounded-2xl border border-rose-100 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-rose-50/50 text-slate-600 text-xs font-semibold border-b border-rose-100">
+                            <th class="p-3.5">Tanggal Input</th>
+                            <th class="p-3.5">NIS</th>
+                                    <th class="p-3.5">Nama Siswi</th>
+                            <th class="p-3.5">Tingkat / Jurusan</th>
+                            <th class="p-3.5">Mulai Haid</th>
+                            <th class="p-3.5">Estimasi/Selesai</th>
+                            <th class="p-3.5">Status Ibadah</th>
+                            <th class="p-3.5 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody" class="text-xs divide-y divide-slate-100">
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyRecordsState" class="hidden p-8 text-center">
+                <i data-lucide="calendar-x" class="w-12 h-12 mx-auto text-slate-300 mb-2"></i>
+                <p class="text-slate-500 font-medium text-xs">Belum ada riwayat periode haid yang dicatat.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-rose-100 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            MAESTRO PERIOD © 2026 - Sistem Pemantauan Periode Siswi SMK (Otorisasi Guru Perempuan)
+        </div>
+    </footer>
+
+    <!-- MODAL: CATAT / EDIT PERIODE HAID -->
+    <div id="recordModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-bold text-slate-800" id="recordModalTitle">Catat Siklus / Periode Haid Siswi</h3>
+                <button onclick="closeRecordModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="recordForm" onsubmit="saveRecord(event)" class="space-y-3">
+                <input type="hidden" id="recordId">
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Cari & Pilih Siswi Tersimpan</label>
+                    <div class="relative mb-2">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                        <input type="text" id="modalSearchSiswi" oninput="handleModalSiswiSearch()" placeholder="Ketik nama siswi untuk memfilter daftar..." 
+                            class="w-full pl-9 pr-8 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                        <button type="button" onclick="clearModalSiswiSearch()" title="Hapus pencarian" class="hidden text-slate-400 hover:text-slate-600 absolute right-2.5 top-2.5" id="btnClearModalSearch">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <select id="recordSiswiSelect" onchange="handleSiswiSelectChange()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    </select>
+                    <p class="text-[10px] text-slate-400 mt-1" id="modalSiswiSearchInfo">Ketik nama untuk menyaring siswi tersimpan, atau pilih <strong>"+ Siswi Baru..."</strong> jika belum terdaftar.</p>
+                </div>
+
+                <div id="newSiswiNameWrapper" class="hidden">
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Siswi Baru</label>
+                    <input type="text" id="recordSiswiName" placeholder="Ketik nama lengkap siswi baru..." 
+                        class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tingkat Kelas</label>
+                        <select id="recordSiswiTingkat" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Jurusan / Keahlian SMK</label>
+                        <select id="recordSiswiJurusan" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                            <option value="RPL">REKAYASA PERANGKAT LUNAK (RPL)</option>
+                            <option value="DKV">DESAIN KOMUNIKASI VISUAL (DKV)</option>
+                            <option value="TKJ">TEKNIK KOMPUTER JARINGAN (TKJ)</option>
+                            <option value="FARMASI">FARMASI</option>
+                            <option value="PERKANTORAN">PERKANTORAN</option>
+                            <option value="AKUNTANSI">AKUNTANSI</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Mulai Haid</label>
+                        <input type="date" id="recordStartDate" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Selesai (Opsional)</label>
+                        <input type="date" id="recordEndDate" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Status Kehadiran/Ibadah</label>
+                    <select id="recordStatus" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                        <option value="Haid">Berhalangan / Haid (Tidak Shalat)</option>
+                        <option value="Selesai">Selesai / Sudah Suci (Wajib Shalat)</option>
+                    </select>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeRecordModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium">Batal</button>
+                    <button type="submit" id="btnSubmitRecord" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-medium shadow-md">Simpan Catatan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT RIWAYAT LOGIC -->
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyjS6xiOGob1rqseyy9BgPj58aVP7NZUg5aEEhiSIEfBuxujJc8sEuhV7vHNbqiWJvDLw/exec";
+
+        const STORAGE_TEACHER = 'maestro_period_teacher';
+        const STORAGE_SISWI = 'maestro_period_siswi';
+        const STORAGE_RECORDS = 'maestro_period_records';
+        const STORAGE_ANGKATAN = 'maestro_period_angkatan';
+
+        const DEFAULT_HAID_DURATION_DAYS = 7;
+
+        let currentTeacher = null;
+        let siswiList = [];
+        let haidRecords = [];
+        let angkatanList = ['Angkatan 12', 'Angkatan 13', 'Angkatan 14'];
+        let isSavingRecord = false;
+
+        window.onload = async function() {
+            lucide.createIcons();
+            if (!checkSessionAndLoad()) return;
+            populateSiswiDropdown();
+            renderRecordsTable();
+            await syncFromSpreadsheet();
+            populateSiswiDropdown();
+            renderRecordsTable();
+            handleUrlParams();
+        };
+
+        // ==================== PARSING TANGGAL AMAN ====================
+        function parseDateOnly(dateInput) {
+            if (!dateInput) return null;
+            if (dateInput instanceof Date) {
+                if (isNaN(dateInput.getTime())) return null;
+                return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+            }
+            const str = String(dateInput).trim();
+            if (!str) return null;
+
+            const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+            }
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+            }
+            return null;
+        }
+
+        function addDays(dateObj, days) {
+            if (!dateObj) return null;
+            return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + days);
+        }
+
+        function toISODateString(dateInput) {
+            const d = parseDateOnly(dateInput);
+            if (!d) return '';
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatDateIndo(dateInput) {
+            const d = parseDateOnly(dateInput);
+            if (!d) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getEstimasiSelesai(record) {
+            if (!record) return '-';
+            const explicitEnd = parseDateOnly(record.endDate);
+            if (explicitEnd) return formatDateIndo(explicitEnd);
+
+            const startObj = parseDateOnly(record.startDate);
+            if (startObj) {
+                return formatDateIndo(addDays(startObj, DEFAULT_HAID_DURATION_DAYS - 1));
+            }
+            return '-';
+        }
+
+        function deduplicateRecords(list) {
+            const map = new Map();
+            (list || []).forEach(r => {
+                if (!r || !r.id) return;
+                const cleanId = String(r.id).trim();
+                map.set(cleanId, {
+                    ...r,
+                    id: cleanId,
+                    nis: String(r.nis || '').trim(),
+                    startDate: toISODateString(r.startDate) || r.startDate,
+                    endDate: r.endDate ? (toISODateString(r.endDate) || r.endDate) : null
+                });
+            });
+            return Array.from(map.values());
+        }
+
+        function checkSessionAndLoad() {
+            const savedTeacher = localStorage.getItem(STORAGE_TEACHER);
+            if (!savedTeacher) {
+                window.location.href = 'index.html';
+                return false;
+            }
+
+            currentTeacher = JSON.parse(savedTeacher);
+            document.getElementById('displayTeacherName').innerText = currentTeacher.name;
+            document.getElementById('teacherAvatar').innerText = currentTeacher.name.charAt(0).toUpperCase();
+
+            const savedAngkatan = localStorage.getItem(STORAGE_ANGKATAN);
+            if (savedAngkatan) angkatanList = JSON.parse(savedAngkatan);
+
+            const savedSiswi = localStorage.getItem(STORAGE_SISWI);
+            if (savedSiswi) siswiList = JSON.parse(savedSiswi);
+
+            const savedRecords = localStorage.getItem(STORAGE_RECORDS);
+            if (savedRecords) haidRecords = deduplicateRecords(JSON.parse(savedRecords));
+
+            return true;
+        }
+
+        function saveStateToStorage() {
+            haidRecords = deduplicateRecords(haidRecords);
+            localStorage.setItem(STORAGE_SISWI, JSON.stringify(siswiList));
+            localStorage.setItem(STORAGE_RECORDS, JSON.stringify(haidRecords));
+            localStorage.setItem(STORAGE_ANGKATAN, JSON.stringify(angkatanList));
+        }
+
+        async function syncFromSpreadsheet() {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                const res = await fetch(WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.status === "success") {
+                    siswiList = data.siswi || [];
+                    haidRecords = deduplicateRecords(data.records || []);
+                    if (data.angkatan && data.angkatan.length > 0) {
+                        angkatanList = data.angkatan;
+                    }
+                    saveStateToStorage();
+                }
+            } catch (err) {
+                console.error("Gagal sinkronisasi Spreadsheet (riwayat):", err);
+            }
+        }
+
+        async function postToSpreadsheet(payload) {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.error("Gagal mengirim data ke Spreadsheet (riwayat):", err);
+            }
+        }
+
+        function handleUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('add') === '1') {
+                const nis = params.get('siswi');
+                if (nis) {
+                    openRecordModalForSiswi(nis);
+                } else {
+                    openRecordModal();
+                }
+                window.history.replaceState({}, '', 'riwayat.html');
+            }
+        }
+
+        function getRecordTimestamp(record) {
+            if (record.createdAt) return Number(record.createdAt);
+            if (record.id && String(record.id).startsWith('r_')) {
+                const ts = parseInt(String(record.id).split('_')[1], 10);
+                if (!isNaN(ts)) return ts;
+            }
+            return 0;
+        }
+
+        // ==================== PENCARIAN & DROPDOWN SISWI TERSIMPAN ====================
+        function populateSiswiDropdown(selectedId = '', searchQuery = '') {
+            const select = document.getElementById('recordSiswiSelect');
+            const infoEl = document.getElementById('modalSiswiSearchInfo');
+            const clearBtn = document.getElementById('btnClearModalSearch');
+            if (!select) return;
+
+            const q = String(searchQuery || '').trim().toLowerCase();
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', q.length === 0);
+            }
+
+            const matchedSiswi = q
+                ? siswiList.filter(s =>
+                    String(s.nama || '').toLowerCase().includes(q) ||
+                    String(s.jurusan || '').toLowerCase().includes(q) ||
+                    String(s.angkatan || '').toLowerCase().includes(q)
+                )
+                : siswiList;
+
+            select.innerHTML = '';
+
+            if (siswiList.length === 0) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = '-- Belum ada data siswi tersimpan --';
+                select.appendChild(emptyOpt);
+            } else if (matchedSiswi.length === 0) {
+                const noMatchOpt = document.createElement('option');
+                noMatchOpt.value = '';
+                noMatchOpt.textContent = `-- Tidak ditemukan siswi "${searchQuery.trim()}" --`;
+                select.appendChild(noMatchOpt);
+            } else {
+                const defaultOpt = document.createElement('option');
+                defaultOpt.value = '';
+                defaultOpt.textContent = q
+                    ? `-- Pilih dari ${matchedSiswi.length} hasil pencarian --`
+                    : '-- Pilih Siswi Tersimpan --';
+                select.appendChild(defaultOpt);
+
+                matchedSiswi.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.nis;
+                    opt.textContent = `${s.nama} (${s.tingkat} - ${s.jurusan} | ${s.angkatan})`;
+                    select.appendChild(opt);
+                });
+            }
+
+            const newOpt = document.createElement('option');
+            newOpt.value = '__NEW__';
+            newOpt.textContent = '+ Siswi Baru (Ketik Manual)...';
+            select.appendChild(newOpt);
+
+            if (selectedId && matchedSiswi.some(s => String(s.nis).trim() === String(selectedId).trim())) {
+                select.value = String(selectedId).trim();
+            } else if (selectedId === '__NEW__') {
+                select.value = '__NEW__';
+            } else if (q && matchedSiswi.length === 1) {
+                select.value = String(matchedSiswi[0].nis).trim();
+            } else {
+                select.value = '';
+            }
+
+            if (infoEl) {
+                if (q) {
+                    infoEl.innerHTML = matchedSiswi.length > 0
+                        ? `Ditemukan <strong>${matchedSiswi.length}</strong> siswi cocok dengan "<strong>${escapeHtml(searchQuery.trim())}</strong>".`
+                        : `Tidak ada siswi cocok dengan "<strong>${escapeHtml(searchQuery.trim())}</strong>". Pilih <strong>"+ Siswi Baru..."</strong> untuk menambah manual.`;
+                } else {
+                    infoEl.innerHTML = 'Ketik nama untuk menyaring siswi tersimpan, atau pilih <strong>"+ Siswi Baru..."</strong> jika belum terdaftar.';
+                }
+            }
+
+            toggleNewSiswiInput();
+            if (select.value && select.value !== '__NEW__') {
+                syncFieldsFromSelectedSiswi(select.value);
+            }
+        }
+
+        function handleModalSiswiSearch() {
+            const searchInput = document.getElementById('modalSearchSiswi');
+            const select = document.getElementById('recordSiswiSelect');
+            const currentSelected = select && select.value !== '__NEW__' ? select.value : '';
+            populateSiswiDropdown(currentSelected, searchInput ? searchInput.value : '');
+        }
+
+        function clearModalSiswiSearch() {
+            const searchInput = document.getElementById('modalSearchSiswi');
+            const select = document.getElementById('recordSiswiSelect');
+            const currentSelected = select && select.value !== '__NEW__' ? select.value : '';
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.focus();
+            }
+            populateSiswiDropdown(currentSelected, '');
+        }
+
+        function syncFieldsFromSelectedSiswi(nis) {
+            const siswi = siswiList.find(s => String(s.nis).trim() === String(nis).trim());
+            if (siswi) {
+                if (['X', 'XI', 'XII'].includes(siswi.tingkat)) {
+                    document.getElementById('recordSiswiTingkat').value = siswi.tingkat;
+                }
+                if (siswi.jurusan) {
+                    document.getElementById('recordSiswiJurusan').value = siswi.jurusan;
+                }
+            }
+        }
+
+        function toggleNewSiswiInput() {
+            const select = document.getElementById('recordSiswiSelect');
+            const wrapper = document.getElementById('newSiswiNameWrapper');
+            const nameInput = document.getElementById('recordSiswiName');
+            const searchInput = document.getElementById('modalSearchSiswi');
+
+            if (select.value === '__NEW__') {
+                wrapper.classList.remove('hidden');
+                nameInput.required = true;
+                if (!nameInput.value.trim() && searchInput && searchInput.value.trim()) {
+                    nameInput.value = searchInput.value.trim();
+                }
+            } else {
+                wrapper.classList.add('hidden');
+                nameInput.required = false;
+                nameInput.value = '';
+            }
+        }
+
+        function handleSiswiSelectChange() {
+            toggleNewSiswiInput();
+            const select = document.getElementById('recordSiswiSelect');
+            if (select.value && select.value !== '__NEW__') {
+                syncFieldsFromSelectedSiswi(select.value);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"');
+        }
+
+        // ==================== TABEL RIWAYAT ====================
+        function renderRecordsTable() {
+            const tbody = document.getElementById('recordsTableBody');
+            const search = document.getElementById('searchRecord').value.toLowerCase();
+            const emptyState = document.getElementById('emptyRecordsState');
+
+            document.getElementById('currentTotalRecords').innerText = haidRecords.length;
+            tbody.innerHTML = '';
+
+            const filtered = haidRecords
+                .map((record, index) => ({ record, index }))
+                .filter(({ record }) => {
+                    const siswi = siswiList.find(s => String(s.nis).trim() === String(record.nis).trim());
+                    return siswi ? siswi.nama.toLowerCase().includes(search) : false;
+                })
+                .sort((a, b) => {
+                    const timeA = getRecordTimestamp(a.record);
+                    const timeB = getRecordTimestamp(b.record);
+                    if (timeB !== timeA) return timeB - timeA;
+                    return a.index - b.index;
+                })
+                .map(({ record }) => record);
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(r => {
+                const siswi = siswiList.find(s => String(s.nis).trim() === String(r.nis).trim()) || { nama: 'Unknown', tingkat: '-', jurusan: '-' };
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-rose-50/30 transition';
+                tr.innerHTML = `
+                    <td class="p-3.5 text-slate-500 font-mono">${formatDateIndo(r.startDate)}</td>
+                    <td class="p-3.5 font-mono text-slate-600">${siswi.nis || '-'}</td>
+                    <td class="p-3.5 font-semibold text-slate-800">${siswi.nama}</td>
+                    <td class="p-3.5 text-slate-600">${siswi.tingkat} - ${siswi.jurusan}</td>
+                    <td class="p-3.5 font-medium text-rose-600">${formatDateIndo(r.startDate)}</td>
+                    <td class="p-3.5 text-slate-500">${getEstimasiSelesai(r)}</td>
+                    <td class="p-3.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'Haid' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${r.status === 'Haid' ? 'Halangan (Haid)' : 'Suci (Selesai)'}
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="openEditRecordModal('${r.id}')" title="Edit Catatan Haid" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteRecord('${r.id}')" title="Hapus Catatan" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==================== MODAL CATAT & EDIT PERIODE ====================
+        function openRecordModal() {
+            document.getElementById('recordForm').reset();
+            document.getElementById('recordId').value = '';
+            document.getElementById('modalSearchSiswi').value = '';
+            document.getElementById('recordSiswiTingkat').value = 'X';
+            document.getElementById('recordSiswiJurusan').value = 'RPL';
+            document.getElementById('recordModalTitle').innerText = 'Catat Siklus / Periode Haid Siswi';
+
+            populateSiswiDropdown('', '');
+
+            const today = toISODateString(new Date());
+            document.getElementById('recordStartDate').value = today;
+
+            document.getElementById('recordModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('modalSearchSiswi').focus(), 100);
+        }
+
+        function openRecordModalForSiswi(nis) {
+            const cleanSiswiNis = String(nis).trim();
+            const activeRec = haidRecords.find(r => String(r.nis).trim() === cleanSiswiNis && r.status === 'Haid');
+            if (activeRec) {
+                openEditRecordModal(activeRec.id);
+                return;
+            }
+
+            openRecordModal();
+            populateSiswiDropdown(cleanSiswiNis, '');
+        }
+
+        function openEditRecordModal(recordId) {
+            const cleanRecordId = String(recordId).trim();
+            const record = haidRecords.find(r => String(r.id).trim() === cleanRecordId);
+            if (!record) return;
+            const siswi = siswiList.find(s => String(s.nis).trim() === String(record.nis).trim());
+
+            document.getElementById('recordForm').reset();
+            document.getElementById('recordId').value = cleanRecordId;
+            document.getElementById('modalSearchSiswi').value = siswi ? siswi.nama : '';
+            document.getElementById('recordModalTitle').innerText = 'Edit Siklus / Periode Haid Siswi';
+
+            populateSiswiDropdown(siswi ? siswi.nis : '', '');
+            if (siswi) {
+                syncFieldsFromSelectedSiswi(siswi.nis);
+            }
+            document.getElementById('recordStartDate').value = toISODateString(record.startDate);
+            document.getElementById('recordEndDate').value = toISODateString(record.endDate);
+            document.getElementById('recordStatus').value = record.status || 'Haid';
+
+            document.getElementById('recordModal').classList.remove('hidden');
+        }
+
+        function closeRecordModal() {
+            document.getElementById('recordModal').classList.add('hidden');
+        }
+
+        async function saveRecord(e) {
+            e.preventDefault();
+            if (isSavingRecord) return;
+
+            const existingRecordId = document.getElementById('recordId').value.trim();
+            const selectedSiswiNis = document.getElementById('recordSiswiSelect').value;
+            const newSiswiNameInput = document.getElementById('recordSiswiName').value.trim();
+            const tingkatInput = document.getElementById('recordSiswiTingkat').value;
+            const jurusanInput = document.getElementById('recordSiswiJurusan').value;
+            const startDate = document.getElementById('recordStartDate').value;
+            const endDate = document.getElementById('recordEndDate').value;
+            const status = document.getElementById('recordStatus').value;
+
+            let siswi = null;
+
+            if (selectedSiswiNis && selectedSiswiNis !== '__NEW__') {
+                siswi = siswiList.find(s => String(s.nis).trim() === String(selectedSiswiNis).trim());
+                if (siswi) {
+                    siswi.tingkat = tingkatInput;
+                    siswi.jurusan = jurusanInput;
+                }
+            } else {
+                if (!newSiswiNameInput) {
+                    alert('Silakan pilih siswi tersimpan atau masukkan nama siswi baru.');
+                    return;
+                }
+                siswi = siswiList.find(s => s.nama.trim().toLowerCase() === newSiswiNameInput.toLowerCase());
+                if (!siswi) {
+                    const generatedNis = String(prompt('Masukkan NIS siswi baru:') || '').trim();
+                    if (!generatedNis) { alert('NIS wajib diisi untuk membuat data siswi baru.'); return; }
+                    siswi = {
+                        nis: generatedNis,
+                        nama: newSiswiNameInput,
+                        tingkat: tingkatInput,
+                        angkatan: angkatanList[angkatanList.length - 1] || 'Angkatan 14',
+                        jurusan: jurusanInput,
+                        jk: 'P'
+                    };
+                    siswiList.push(siswi);
+                } else {
+                    siswi.tingkat = tingkatInput;
+                    siswi.jurusan = jurusanInput;
+                }
+            }
+
+            if (!siswi) return;
+
+            isSavingRecord = true;
+            const submitBtn = document.getElementById('btnSubmitRecord');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                let savedRecord;
+                if (existingRecordId) {
+                    const idx = haidRecords.findIndex(r => String(r.id).trim() === existingRecordId);
+                    if (idx >= 0) {
+                        haidRecords[idx] = {
+                            ...haidRecords[idx],
+                            id: existingRecordId,
+                            nis: siswi.nis,
+                            startDate,
+                            endDate: endDate || null,
+                            status
+                        };
+                        savedRecord = haidRecords[idx];
+                    } else {
+                        savedRecord = {
+                            id: existingRecordId,
+                            nis: siswi.nis,
+                            startDate,
+                            endDate: endDate || null,
+                            status,
+                            createdAt: Date.now()
+                        };
+                        haidRecords.unshift(savedRecord);
+                    }
+                } else {
+                    const duplicateIdx = haidRecords.findIndex(r =>
+                        String(r.nis).trim() === String(siswi.nis).trim() &&
+                        toISODateString(r.startDate) === startDate
+                    );
+
+                    if (duplicateIdx >= 0) {
+                        haidRecords[duplicateIdx] = {
+                            ...haidRecords[duplicateIdx],
+                            startDate,
+                            endDate: endDate || null,
+                            status
+                        };
+                        savedRecord = haidRecords[duplicateIdx];
+                    } else {
+                        const now = Date.now();
+                        savedRecord = {
+                            id: 'r_' + now,
+                            nis: siswi.nis,
+                            startDate,
+                            endDate: endDate || null,
+                            status,
+                            createdAt: now
+                        };
+                        haidRecords.unshift(savedRecord);
+                    }
+                }
+
+                saveStateToStorage();
+                populateSiswiDropdown(siswi.nis, '');
+                renderRecordsTable();
+                closeRecordModal();
+
+                await postToSpreadsheet({
+                    action: "saveRecord",
+                    siswi: siswi,
+                    record: savedRecord
+                });
+            } finally {
+                isSavingRecord = false;
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (confirm('Hapus riwayat pencatatan ini?')) {
+                const cleanId = String(id).trim();
+                haidRecords = haidRecords.filter(r => String(r.id).trim() !== cleanId);
+                saveStateToStorage();
+                renderRecordsTable();
+
+                await postToSpreadsheet({ action: "deleteRecord", id: cleanId });
+            }
+        }
+    </script>
+</body>
+</html>

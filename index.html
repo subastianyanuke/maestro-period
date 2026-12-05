@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAESTRO PERIOD - Pemantauan Haid Siswi SMK (Khusus Guru Perempuan)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-rose-50/30 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- APP CONTAINER -->
+    <div id="app" class="flex-grow flex flex-col">
+
+        <!-- ==================== VIEW 1: AUTH / LOGIN ==================== -->
+        <section id="loginView" class="flex-grow flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-rose-100 overflow-hidden">
+                <!-- Header Banner -->
+                <div class="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-500 p-6 text-white text-center relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-white/10 rounded-full blur-xl"></div>
+                    <div class="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl mx-auto flex items-center justify-center mb-3 border border-white/30 shadow-inner">
+                        <i data-lucide="heart-pulse" class="w-8 h-8 text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-black tracking-tight">MAESTRO PERIOD</h1>
+                    <p class="text-xs text-rose-100 mt-1">Sistem Pemantauan Periodesasi & Kesehatan Siswi SMK</p>
+                    <span class="inline-block mt-3 px-3 py-1 bg-white/20 text-white text-[11px] font-semibold rounded-full border border-white/30 backdrop-blur-sm">
+                        Portal Khusus Otorisasi Guru Perempuan
+                    </span>
+                </div>
+
+                <!-- Form Login -->
+                <form id="loginForm" class="p-6 space-y-4" onsubmit="handleLogin(event)">
+                    <div id="loginAlert" class="hidden p-3 bg-red-50 border border-red-200 text-red-600 rounded-xl text-xs flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="loginAlertMsg">Login gagal. Silakan periksa kembali data Anda.</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Guru</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                            <input type="text" id="teacherName" required placeholder="Contoh: Bu Siti Rahmawati, S.Pd" 
+                                class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <div class="relative">
+                            <i data-lucide="key" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                            <input type="password" id="accessCode" required placeholder="Masukkan password" 
+                                class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400 focus:bg-white transition">
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">*Petunjuk: Gunakan password <code class="bg-slate-100 px-1 py-0.5 rounded text-rose-600 font-mono">GURUMAESTRO</code>.</p>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-medium text-sm rounded-xl hover:opacity-95 shadow-lg shadow-rose-200 transition flex items-center justify-center gap-2 mt-2">
+                        <span>Masuk ke Dashboard Guru</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <div class="bg-slate-50 p-4 border-t border-slate-100 text-center">
+                    <p class="text-[11px] text-slate-500">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 inline mr-1 text-rose-500"></i>
+                        Aplikasi MAESTRO PERIOD terlindungi. Khusus diakses oleh Guru Perempuan.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MAIN DASHBOARD (HIDDEN UNTIL LOGIN) ==================== -->
+        <div id="mainDashboard" class="hidden flex-grow flex flex-col min-h-screen">
+            <!-- Navigation Header -->
+            <header class="bg-white border-b border-rose-100 sticky top-0 z-30 shadow-sm">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-tr from-rose-600 to-pink-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-rose-200">
+                            <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="font-black text-slate-800 text-base leading-tight block">MAESTRO PERIOD</span>
+                            <span class="text-[10px] font-semibold text-rose-500 block">Sistem Pemantauan Periodesasi Siswi SMK</span>
+                        </div>
+                    </div>
+
+                    <!-- User Profile & Action Header -->
+                    <div class="flex items-center gap-4">
+                        <div class="hidden md:flex items-center gap-3 bg-rose-50/60 border border-rose-100 px-3 py-1.5 rounded-xl">
+                            <div class="w-8 h-8 rounded-full bg-rose-500 text-white font-semibold flex items-center justify-center text-xs" id="teacherAvatar">
+                                G
+                            </div>
+                            <div class="text-left">
+                                <p class="text-xs font-semibold text-slate-700 leading-none" id="displayTeacherName">Nama Guru</p>
+                                <p class="text-[10px] text-rose-500 mt-0.5">Otorisasi Guru Perempuan</p>
+                            </div>
+                        </div>
+
+                        <button onclick="handleLogout()" title="Keluar dari Aplikasi" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+                <!-- Top Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Sedang Haid (Hari Ini)</p>
+                            <h3 class="text-2xl font-bold text-rose-600 mt-1" id="statActiveHaid">0</h3>
+                            <span class="text-[10px] text-rose-500 font-medium">Berhalangan Shalat/Ibadah</span>
+                        </div>
+                        <div class="w-12 h-12 bg-pink-50 rounded-xl flex items-center justify-center text-pink-500">
+                            <i data-lucide="droplet" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Selesai / Suci (Bulan Ini)</p>
+                            <h3 class="text-2xl font-bold text-emerald-600 mt-1" id="statSuci">0</h3>
+                            <span class="text-[10px] text-emerald-600 font-medium">Wajib Shalat Berjamaah</span>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-500">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Toolbar & Filter Header -->
+                <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+                    <nav class="flex items-center gap-2 border-b lg:border-b-0 pb-2 lg:pb-0 border-slate-100 overflow-x-auto">
+                        <button onclick="switchTab('siswi')" id="tabBtnSiswi" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition bg-rose-500 text-white shrink-0">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                            <span>Daftar Siswi Sedang Haid</span>
+                        </button>
+                        <a href="import.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="file-up" class="w-4 h-4"></i>
+                            <span>Import File (Auto-Filter P)</span>
+                        </a>
+                        <a href="riwayat.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                            <span>Riwayat & Input Haid</span>
+                        </a>
+                        <a href="laporan.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                            <span>Rekapitulasi & Laporan</span>
+                        </a>
+                                                <a href="data-siswi.html" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 flex items-center gap-2 transition shrink-0">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                            <span>data siswi</span>
+                        </a>
+                    </nav>
+
+                    <div class="flex items-center gap-2">
+                        <a href="riwayat.html?add=1" class="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-xl text-xs font-medium flex items-center gap-1.5 transition">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            <span>Input Haid</span>
+                        </a>
+                        <a href="riwayat.html" class="px-3.5 py-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-md shadow-rose-200 hover:opacity-95 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Catat Periode Haid</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENTS -->
+                <div id="tabContentSiswi" class="tab-content block space-y-4">
+                    <div class="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="sliders" class="w-4 h-4 text-rose-500"></i>
+                                Filter Data Siswi Sedang Haid & Angkatan
+                            </span>
+                            <button onclick="resetFilters()" class="text-[11px] text-rose-600 hover:underline flex items-center gap-1">
+                                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                Reset Filter
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                                <input type="text" id="searchSiswi" oninput="renderSiswiTable()" placeholder="Cari Nama Siswi..." 
+                                    class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                            </div>
+
+                            <div>
+                                <select id="filterTingkat" onchange="renderSiswiTable()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                    <option value="">Semua Tingkat (X, XI, XII)</option>
+                                    <option value="X">Kelas X (Sepuluh)</option>
+                                    <option value="XI">Kelas XI (Sebelas)</option>
+                                    <option value="XII">Kelas XII (Dua Belas)</option>
+                                </select>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <select id="filterAngkatan" onchange="renderSiswiTable()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                </select>
+                                <button type="button" onclick="openAngkatanModal()" title="Tambah Angkatan Baru" class="px-2.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0 flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div>
+                                <select id="filterJurusan" onchange="renderSiswiTable()" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                    <option value="">Semua Jurusan SMK</option>
+                                    <option value="RPL">REKAYASA PERANGKAT LUNAK (RPL)</option>
+                                    <option value="DKV">DESAIN KOMUNIKASI VISUAL (DKV)</option>
+                                    <option value="TKJ">TEKNIK KOMPUTER JARINGAN (TKJ)</option>
+                                    <option value="FARMASI">FARMASI</option>
+                                    <option value="PERKANTORAN">PERKANTORAN</option>
+                                    <option value="AKUNTANSI">AKUNTANSI</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Siswi Table -->
+                    <div class="bg-white rounded-2xl border border-rose-100 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-rose-50/50 text-slate-600 text-xs font-semibold border-b border-rose-100">
+                                        <th class="p-3.5">NIS</th>
+                                        <th class="p-3.5">Nama Siswi</th>
+                                        <th class="p-3.5">Tingkat / Kelas</th>
+                                        <th class="p-3.5">Jurusan SMK</th>
+                                        <th class="p-3.5">Angkatan</th>
+                                        <th class="p-3.5">Gender</th>
+                                        <th class="p-3.5">Status Hari Ini</th>
+                                        <th class="p-3.5">Terakhir Haid</th>
+                                        <th class="p-3.5 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="siswiTableBody" class="text-xs divide-y divide-slate-100">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="emptySiswiState" class="hidden p-8 text-center">
+                            <i data-lucide="folder-open" class="w-12 h-12 mx-auto text-slate-300 mb-2"></i>
+                            <p class="text-slate-500 font-medium text-xs">Tidak ada siswi yang sedang haid saat ini.</p>
+                            <p class="text-slate-400 text-[11px] mt-1">Gunakan menu <strong>Catat Periode Haid</strong> untuk mencatat siklus baru.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white border-t border-rose-100 py-4 mt-auto">
+                <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+                    MAESTRO PERIOD © 2026 - Sistem Pemantauan Periode Siswi SMK (Otorisasi Guru Perempuan)
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT SISWI MANUAL -->
+    <div id="siswiModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-bold text-slate-800" id="siswiModalTitle">Tambah Data Siswi Manual</h3>
+                <button onclick="closeSiswiModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="siswiForm" onsubmit="saveSiswiManual(event)" class="space-y-3">
+                <input type="hidden" id="nis">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">NIS (Nomor Induk Siswa)</label>
+                    <input type="text" id="siswiNis" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap Siswi</label>
+                    <input type="text" id="siswiNama" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tingkat Kelas</label>
+                        <select id="siswiTingkat" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                            <option value="X">Kelas X</option>
+                            <option value="XI">Kelas XI</option>
+                            <option value="XII">Kelas XII</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Angkatan</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="siswiAngkatan" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                            </select>
+                            <button type="button" onclick="openAngkatanModal()" title="Tambah Angkatan Baru" class="px-2.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jurusan / Keahlian SMK</label>
+                    <select id="siswiJurusan" required class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                        <option value="RPL">REKAYASA PERANGKAT LUNAK (RPL)</option>
+                        <option value="DKV">DESAIN KOMUNIKASI VISUAL (DKV)</option>
+                        <option value="TKJ">TEKNIK KOMPUTER JARINGAN (TKJ)</option>
+                        <option value="FARMASI">FARMASI</option>
+                        <option value="PERKANTORAN">PERKANTORAN</option>
+                        <option value="AKUNTANSI">AKUNTANSI</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Jenis Kelamin</label>
+                    <input type="text" value="Perempuan (P)" disabled class="w-full px-3 py-2 text-xs bg-slate-100 text-slate-500 border border-slate-200 rounded-xl font-semibold">
+                    <p class="text-[10px] text-rose-500 mt-1">*MAESTRO PERIOD khusus mencatat siswi perempuan.</p>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeSiswiModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium">Batal</button>
+                    <button type="submit" id="btnSaveSiswi" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-medium shadow-md">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH ANGKATAN BARU -->
+    <div id="angkatanModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-sm font-bold text-slate-800">Tambah Angkatan Baru</h3>
+                <button onclick="closeAngkatanModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveNewAngkatan(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama / Nomor Angkatan</label>
+                    <input type="text" id="newAngkatanInput" required placeholder="Contoh: Angkatan 15 (atau cukup ketik 15)" 
+                        class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-400">
+                    <p class="text-[10px] text-slate-400 mt-1">*Jika hanya mengetik angka (misal: 15), otomatis menjadi "Angkatan 15".</p>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAngkatanModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-medium shadow-md">Tambahkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw4ktrGRJp1Rz6Korl46VRuMQov1okdCToZZdcH9hDm_0WDPv0CF8lItFboHsZyeWkB/exec";
+
+        const STORAGE_TEACHER = 'maestro_period_teacher';
+        const STORAGE_SISWI = 'maestro_period_siswi';
+        const STORAGE_RECORDS = 'maestro_period_records';
+        const STORAGE_ANGKATAN = 'maestro_period_angkatan';
+
+        let currentTeacher = null;
+        let siswiList = [];
+        let haidRecords = [];
+        let angkatanList = ['Angkatan 12', 'Angkatan 13', 'Angkatan 14'];
+
+        window.onload = async function() {
+            lucide.createIcons();
+            loadLocalCache();
+            renderAngkatanDropdowns();
+            checkAuth();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeTab = urlParams.get('tab');
+            if (activeTab === 'report') {
+                window.location.replace('laporan.html');
+                return;
+            }
+            if (activeTab === 'siswi') {
+                switchTab('siswi');
+            }
+
+            await syncFromSpreadsheet();
+        };
+
+        function loadLocalCache() {
+            const savedTeacher = localStorage.getItem(STORAGE_TEACHER);
+            if (savedTeacher) currentTeacher = JSON.parse(savedTeacher);
+
+            const savedAngkatan = localStorage.getItem(STORAGE_ANGKATAN);
+            if (savedAngkatan) angkatanList = JSON.parse(savedAngkatan);
+
+            const savedSiswi = localStorage.getItem(STORAGE_SISWI);
+            if (savedSiswi) siswiList = JSON.parse(savedSiswi);
+
+            const savedRecords = localStorage.getItem(STORAGE_RECORDS);
+            if (savedRecords) haidRecords = JSON.parse(savedRecords);
+        }
+
+        function saveLocalCache() {
+            localStorage.setItem(STORAGE_SISWI, JSON.stringify(siswiList));
+            localStorage.setItem(STORAGE_RECORDS, JSON.stringify(haidRecords));
+            localStorage.setItem(STORAGE_ANGKATAN, JSON.stringify(angkatanList));
+        }
+
+        async function syncFromSpreadsheet() {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                const res = await fetch(WEB_APP_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.status === "success") {
+                    siswiList = data.siswi || [];
+                    haidRecords = data.records || [];
+                    if (data.angkatan && data.angkatan.length > 0) {
+                        angkatanList = data.angkatan;
+                    }
+                    saveLocalCache();
+                    renderAngkatanDropdowns();
+                    if (currentTeacher) {
+                        updateDashboardStats();
+                        renderSiswiTable();
+                    }
+                }
+            } catch (err) {
+                console.error("Gagal sinkronisasi Spreadsheet (index):", err);
+            }
+        }
+
+        async function postToSpreadsheet(payload) {
+            if (!WEB_APP_URL || WEB_APP_URL.includes("MASUKKAN_LINK")) return;
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.error("Gagal mengirim data ke Spreadsheet (index):", err);
+            }
+        }
+
+        // ==================== MANAJEMEN ANGKATAN DINAMIS ====================
+        function renderAngkatanDropdowns() {
+            const filterSelect = document.getElementById('filterAngkatan');
+            const modalSelect = document.getElementById('siswiAngkatan');
+
+            const currentFilterVal = filterSelect ? filterSelect.value : '';
+            const currentModalVal = modalSelect ? modalSelect.value : '';
+
+            if (filterSelect) {
+                filterSelect.innerHTML = '<option value="">Semua Angkatan</option>';
+                angkatanList.forEach(ang => {
+                    const opt = document.createElement('option');
+                    opt.value = ang;
+                    opt.textContent = ang;
+                    filterSelect.appendChild(opt);
+                });
+                if (angkatanList.includes(currentFilterVal)) {
+                    filterSelect.value = currentFilterVal;
+                }
+            }
+
+            if (modalSelect) {
+                modalSelect.innerHTML = '';
+                angkatanList.forEach(ang => {
+                    const opt = document.createElement('option');
+                    opt.value = ang;
+                    opt.textContent = ang;
+                    modalSelect.appendChild(opt);
+                });
+                if (angkatanList.includes(currentModalVal)) {
+                    modalSelect.value = currentModalVal;
+                }
+            }
+        }
+
+        function openAngkatanModal() {
+            document.getElementById('newAngkatanInput').value = '';
+            document.getElementById('angkatanModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newAngkatanInput').focus(), 100);
+        }
+
+        function closeAngkatanModal() {
+            document.getElementById('angkatanModal').classList.add('hidden');
+        }
+
+        async function saveNewAngkatan(e) {
+            e.preventDefault();
+            let rawInput = document.getElementById('newAngkatanInput').value.trim();
+            if (!rawInput) return;
+
+            let formattedAngkatan = /^\d+$/.test(rawInput) ? `Angkatan ${rawInput}` : rawInput;
+
+            const exists = angkatanList.some(a => a.toLowerCase() === formattedAngkatan.toLowerCase());
+            if (exists) {
+                alert(`"${formattedAngkatan}" sudah ada di dalam daftar!`);
+                return;
+            }
+
+            angkatanList.push(formattedAngkatan);
+            saveLocalCache();
+            renderAngkatanDropdowns();
+
+            const modalSelect = document.getElementById('siswiAngkatan');
+            if (modalSelect) {
+                modalSelect.value = formattedAngkatan;
+            }
+            closeAngkatanModal();
+
+            await postToSpreadsheet({ action: "saveAngkatan", angkatan: formattedAngkatan });
+        }
+
+        // ==================== AUTHENTICATION LOGIC ====================
+        function handleLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('teacherName').value.trim();
+            const password = document.getElementById('accessCode').value.trim();
+            const alertBox = document.getElementById('loginAlert');
+            const alertMsg = document.getElementById('loginAlertMsg');
+
+            if (password !== 'GURUMAESTRO' && password !== 'gurumaestro') {
+                alertMsg.innerText = 'Password salah. Gunakan password valid: GURUMAESTRO';
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            alertBox.classList.add('hidden');
+            currentTeacher = { name };
+            localStorage.setItem(STORAGE_TEACHER, JSON.stringify(currentTeacher));
+            checkAuth();
+        }
+
+        function handleLogout() {
+            if (confirm('Apakah Anda yakin ingin keluar dari MAESTRO PERIOD?')) {
+                localStorage.removeItem(STORAGE_TEACHER);
+                currentTeacher = null;
+                checkAuth();
+            }
+        }
+
+        function checkAuth() {
+            const loginView = document.getElementById('loginView');
+            const mainDashboard = document.getElementById('mainDashboard');
+
+            if (currentTeacher) {
+                loginView.classList.add('hidden');
+                mainDashboard.classList.remove('hidden');
+
+                document.getElementById('displayTeacherName').innerText = currentTeacher.name;
+                document.getElementById('teacherAvatar').innerText = currentTeacher.name.charAt(0).toUpperCase();
+
+                updateDashboardStats();
+                renderSiswiTable();
+                lucide.createIcons();
+            } else {
+                loginView.classList.remove('hidden');
+                mainDashboard.classList.add('hidden');
+            }
+        }
+
+        // ==================== NAVIGATION TABS ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-rose-500', 'text-white');
+                btn.classList.add('text-slate-600', 'hover:bg-rose-50');
+            });
+
+            const targetTab = document.getElementById(`tabContent${capitalize(tabName)}`);
+            const targetBtn = document.getElementById(`tabBtn${capitalize(tabName)}`);
+
+            if (targetTab && targetBtn) {
+                targetTab.classList.remove('hidden');
+                targetBtn.classList.remove('text-slate-600', 'hover:bg-rose-50');
+                targetBtn.classList.add('bg-rose-500', 'text-white');
+            }
+        }
+
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // ==================== PARSING & HITUNG DURASI HAID ====================
+        function parseDateOnly(dateInput) {
+            if (!dateInput) return null;
+
+            if (dateInput instanceof Date) {
+                if (isNaN(dateInput.getTime())) return null;
+                return new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+            }
+
+            const str = String(dateInput).trim();
+            if (!str) return null;
+
+            const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoMatch) {
+                const y = parseInt(isoMatch[1], 10);
+                const m = parseInt(isoMatch[2], 10) - 1;
+                const d = parseInt(isoMatch[3], 10);
+                return new Date(y, m, d);
+            }
+
+            const parsed = new Date(str);
+            if (!isNaN(parsed.getTime())) {
+                return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+            }
+
+            return null;
+        }
+
+        function hitungHariHaid(startDateStr, endDateStr = null) {
+            const start = parseDateOnly(startDateStr);
+            if (!start) return 1;
+
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            const end = parseDateOnly(endDateStr);
+            const referenceDate = (end && today.getTime() > end.getTime()) ? end : today;
+
+            const diffTime = referenceDate.getTime() - start.getTime();
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            return Math.max(1, diffDays);
+        }
+
+        function getRecordSortTime(record) {
+            const d = parseDateOnly(record.startDate);
+            if (d) return d.getTime();
+            return Number(record.createdAt) || 0;
+        }
+
+        function getRecordCreatedTime(record) {
+            if (record && record.createdAt) return Number(record.createdAt);
+            if (record && record.id && String(record.id).startsWith('r_')) {
+                const ts = parseInt(String(record.id).split('_')[1], 10);
+                if (!isNaN(ts)) return ts;
+            }
+            return 0;
+        }
+
+        // ==================== DASHBOARD & TABLES RENDER ====================
+        function renderSiswiTable() {
+            const tbody = document.getElementById('siswiTableBody');
+            const search = document.getElementById('searchSiswi').value.toLowerCase();
+            const fTingkat = document.getElementById('filterTingkat').value;
+            const fAngkatan = document.getElementById('filterAngkatan').value;
+            const fJurusan = document.getElementById('filterJurusan').value;
+            const emptyState = document.getElementById('emptySiswiState');
+
+            tbody.innerHTML = '';
+
+            const activeHaidList = siswiList
+                .map(s => {
+                    const siswiRecords = haidRecords
+                        .filter(r => String(r.nis).trim() === String(s.nis).trim())
+                        .sort((a, b) => {
+                            const diffStart = getRecordSortTime(b) - getRecordSortTime(a);
+                            if (diffStart !== 0) return diffStart;
+                            return getRecordCreatedTime(b) - getRecordCreatedTime(a);
+                        });
+
+                    return {
+                        siswi: s,
+                        lastRecord: siswiRecords[0] || null
+                    };
+                })
+                .filter(item => item.lastRecord && item.lastRecord.status === 'Haid')
+                .sort((a, b) => {
+                    const diffCreated = getRecordCreatedTime(b.lastRecord) - getRecordCreatedTime(a.lastRecord);
+                    if (diffCreated !== 0) return diffCreated;
+                    return getRecordSortTime(b.lastRecord) - getRecordSortTime(a.lastRecord);
+                });
+
+            const filtered = activeHaidList.filter(({ siswi: s }) => {
+                const matchSearch = s.nama.toLowerCase().includes(search);
+                const matchTingkat = !fTingkat || s.tingkat === fTingkat;
+                const matchAngkatan = !fAngkatan || s.angkatan === fAngkatan;
+                const matchJurusan = !fJurusan || s.jurusan === fJurusan;
+                return matchSearch && matchTingkat && matchAngkatan && matchJurusan;
+            });
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(({ siswi: s, lastRecord }) => {
+                const jumlahHari = lastRecord ? hitungHariHaid(lastRecord.startDate, lastRecord.endDate) : 1;
+
+                let statusBadge = '';
+                if (jumlahHari <= 7) {
+                    // Hari ke-1 sampai 7: Merah
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-100 text-rose-700 border border-rose-200 rounded-full text-[11px] font-bold">
+                                       <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Haid Hari ke-${jumlahHari}
+                                   </span>`;
+                } else if (jumlahHari <= 9) {
+                    // Hari ke-8 sampai 9: Kuning
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-200 rounded-full text-[11px] font-bold">
+                                       <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Haid Hari ke-${jumlahHari}
+                                   </span>`;
+                } else {
+                    // Hari ke-10 sampai seterusnya: Hijau
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-full text-[11px] font-bold">
+                                       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Haid Hari ke-${jumlahHari}
+                                   </span>`;
+                }
+
+                let terakhirHaidHtml = '<span class="text-slate-300">-</span>';
+                if (lastRecord) {
+                    const explicitEnd = parseDateOnly(lastRecord.endDate);
+                    const startObj = parseDateOnly(lastRecord.startDate);
+                    if (explicitEnd) {
+                        terakhirHaidHtml = `<span class="text-slate-700 font-medium">${formatDateIndo(explicitEnd)}</span>`;
+                    } else if (startObj) {
+                        terakhirHaidHtml = `<span class="text-slate-700 font-medium">${formatDateIndo(startObj)}</span>`;
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-rose-50/30 transition';
+                tr.innerHTML = `
+                    <td class="p-3.5 font-mono text-slate-600">${s.nis || '-'}</td>
+                    <td class="p-3.5 font-semibold text-slate-800">${s.nama}</td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-[11px] font-medium">Kelas ${s.tingkat}</span>
+                    </td>
+                    <td class="p-3.5 font-medium text-slate-700">${s.jurusan}</td>
+                    <td class="p-3.5 text-slate-500">${s.angkatan}</td>
+                    <td class="p-3.5 font-medium text-rose-600">Perempuan (P)</td>
+                    <td class="p-3.5">
+                        ${statusBadge}
+                    </td>
+                    <td class="p-3.5">
+                        ${terakhirHaidHtml}
+                    </td>
+                    <td class="p-3.5 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <a href="riwayat.html?add=1&siswi=${encodeURIComponent(s.nis)}" title="Catat Periode Haid" class="p-1.5 text-rose-600 hover:bg-rose-100 rounded-lg transition inline-flex">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            </a>
+                            <button onclick="openEditSiswiModal('${s.nis}')" title="Edit Data Siswi" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteSiswi('${s.nis}')" title="Hapus Siswi" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateDashboardStats() {
+            const activeHaid = haidRecords.filter(r => r.status === 'Haid').length;
+            document.getElementById('statActiveHaid').innerText = activeHaid;
+
+            const suciCount = Math.max(0, siswiList.length - activeHaid);
+            document.getElementById('statSuci').innerText = suciCount;
+        }
+
+        function resetFilters() {
+            document.getElementById('searchSiswi').value = '';
+            document.getElementById('filterTingkat').value = '';
+            document.getElementById('filterAngkatan').value = '';
+            document.getElementById('filterJurusan').value = '';
+            renderSiswiTable();
+        }
+
+        // ==================== SISWI MANUAL MODAL (ADD & EDIT) ====================
+        function openAddSiswiModal() {
+            document.getElementById('siswiForm').reset();
+            document.getElementById('nis').value = '';
+            document.getElementById('siswiNis').value = '';
+            renderAngkatanDropdowns();
+            document.getElementById('siswiModalTitle').innerText = 'Tambah Data Siswi SMK Manual';
+            document.getElementById('siswiModal').classList.remove('hidden');
+        }
+
+        function openEditSiswiModal(id) {
+            const s = siswiList.find(item => item.nis === id);
+            if (!s) return;
+
+            renderAngkatanDropdowns();
+            document.getElementById('nis').value = s.nis;
+            document.getElementById('siswiNama').value = s.nama;
+            document.getElementById('siswiNis').value = s.nis || '';
+            document.getElementById('siswiTingkat').value = s.tingkat;
+            if (!angkatanList.includes(s.angkatan)) {
+                angkatanList.push(s.angkatan);
+                renderAngkatanDropdowns();
+            }
+            document.getElementById('siswiAngkatan').value = s.angkatan;
+            document.getElementById('siswiJurusan').value = s.jurusan;
+
+            document.getElementById('siswiModalTitle').innerText = 'Edit Data Siswi SMK';
+            document.getElementById('siswiModal').classList.remove('hidden');
+        }
+
+        function closeSiswiModal() {
+            document.getElementById('siswiModal').classList.add('hidden');
+        }
+
+        async function saveSiswiManual(e) {
+            e.preventDefault();
+            const oldNis = document.getElementById('nis').value.trim();
+            const nis = document.getElementById('siswiNis').value.trim();
+            const nama = document.getElementById('siswiNama').value.trim();
+            const tingkat = document.getElementById('siswiTingkat').value;
+            const angkatan = document.getElementById('siswiAngkatan').value;
+            const jurusan = document.getElementById('siswiJurusan').value;
+
+            if (!nis) { alert('NIS wajib diisi!'); return; }
+            const item = { nis, oldNis: oldNis || nis, nama, tingkat, angkatan, jurusan, jk: 'P' };
+            const existingIndex = siswiList.findIndex(s => s.nis === (oldNis || nis));
+            if (oldNis && oldNis !== nis) {
+                haidRecords = haidRecords.map(r => r.nis === oldNis ? { ...r, nis } : r);
+            }
+            if (existingIndex >= 0) {
+                siswiList[existingIndex] = item;
+            } else {
+                siswiList.push(item);
+            }
+
+            saveLocalCache();
+            renderSiswiTable();
+            updateDashboardStats();
+            closeSiswiModal();
+
+            await postToSpreadsheet({ action: "saveSiswi", data: item });
+        }
+
+        async function deleteSiswi(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus data siswi ini?')) {
+                siswiList = siswiList.filter(s => s.nis !== id);
+                haidRecords = haidRecords.filter(r => r.nis !== id);
+                saveLocalCache();
+                renderSiswiTable();
+                updateDashboardStats();
+
+                await postToSpreadsheet({ action: "deleteSiswi", nis: id });
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function formatDateIndo(dateInput) {
+            const d = parseDateOnly(dateInput);
+            if (!d) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            return `${day} ${month} ${year}`;
+        }
+    </script>
+</body>
+</html>
